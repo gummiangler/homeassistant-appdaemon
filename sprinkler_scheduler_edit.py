@@ -2,7 +2,7 @@ from appdaemon.plugins.hass import Hass
 import requests
 
 HA_URL = "http://xxx.xxx.xxx.xxx:8123"
-ACCESS_TOKEN: "<Your access token>"
+ACCESS_TOKEN = "<Your access token>"
 HEADERS = {
   "Authorization": f"Bearer {ACCESS_TOKEN}",
   "Content-Type": "application/json",
@@ -18,10 +18,12 @@ class SprinklerSchedulerEdit(Hass):
   def disable_schedules(self):
     schedules = get_schedules()
     for schedule in schedules:
-      self.turn_off("switch.")
+      self.turn_off(f"switch.schedule_{schedule}")
 
   def enable_schedules(self):
     schedules = get_schedules()
+    for schedule in schedules:
+      self.turn_on(f"switch.schedule_{schedule}")
 
 
   def get_schedules(self):
@@ -33,6 +35,6 @@ class SprinklerSchedulerEdit(Hass):
       if IDENTIFIER in schedule.get("tags", []):
         matching_schedules.append(schedule["schedule_id"])
     
-    return: matching_schedules
+    return matching_schedules
 
     
