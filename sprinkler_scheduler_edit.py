@@ -15,26 +15,27 @@ class SprinklerSchedulerEdit(Hass):
     self.listen_event(self.disable_schedules, "DISABLE_SPRINKLER_SCHEDULES")
     self.listen_event(self.enable_schedules, "ENABLE_SPRINKLER_SCHEDULES")
   
-  def disable_schedules(self):
-    schedules = get_schedules()
+  def disable_schedules(self, event_name, data, **kwargs):
+    schedules = self.get_schedules()
     for schedule in schedules:
       self.turn_off(f"switch.schedule_{schedule}")
+    self.log("Disabled sprinkler schedules!")
 
-  def enable_schedules(self):
-    schedules = get_schedules()
+  def enable_schedules(self, event_name, data, **kwargs):
+    schedules = self.get_schedules()
     for schedule in schedules:
       self.turn_on(f"switch.schedule_{schedule}")
-
-
+    self.log("Enabled sprinkler schedules!")
+    
   def get_schedules(self):
-    response = requests.get(HA_URL, headers=HEADERS)
+    self.log("Getting sprinkler schedules...")
+    response = requests.get(f"{HA_URL}/api/scheduler/list", headers=HEADERS)
+    self.log(f"Sprinkler Scheduler Response Status: {response.status_code}")
     schedules = response.json()
     matching_schedules = []
     
     for schedule in schedules:
       if IDENTIFIER in schedule.get("tags", []):
         matching_schedules.append(schedule["schedule_id"])
-    
+        
     return matching_schedules
-
-    
